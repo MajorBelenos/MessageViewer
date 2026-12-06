@@ -1,4 +1,6 @@
- const STORAGE_KEY = "messages_lus";
+
+
+const STORAGE_KEY = "messages_lus";
 let allMessages = [];
 
 function getLus() { 
@@ -104,6 +106,30 @@ window.addEventListener("load", function () {
 });
 
 
+// Enregistre la page telle qu'elle est affichée (messages générés inclus)
+function sauvegarderPage() {
+	const container = document.getElementById("messages");
+	if (!container || container.children.length === 0) {
+		alert("Aucun message à enregistrer.");
+		return;
+	}
+
+	const html = "<!DOCTYPE html>\n" + document.documentElement.outerHTML;
+	const blob = new Blob([html], { type: "text/html;charset=utf-8" });
+	const url = URL.createObjectURL(blob);
+	const a = document.createElement("a");
+	a.href = url;
+	a.download = "messages_genere.html";
+	a.click();
+	URL.revokeObjectURL(url);
+}
+
+window.addEventListener("load", function () {
+	const btn = document.getElementById("saveHtmlBtn");
+	if (btn) btn.addEventListener("click", sauvegarderPage);
+});
+
+
 function afficher(messages) {
 	const container = document.getElementById("messages");
 	container.innerHTML = "\n";
@@ -120,7 +146,7 @@ function afficher(messages) {
 			div.id = id;
 			if (lus[id]) div.classList.add("lu");
 
-			const date = new Date(msg.timestamp).toLocaleString();
+			const date = new Date(msg.timestamp).toLocaleString("fr-FR", { dateStyle: "short", timeStyle: "short" });
 
 			let html = `
 				<div class="sender">${msg.senderName}</div><div class="date">${date}</div>
@@ -131,7 +157,7 @@ function afficher(messages) {
 			if (msg.media && msg.media.length > 0) {
 				html += `<div class="media">`;
 				msg.media.forEach(m => {
-				  html += `<img src="../message/${m.uri}" alt="media">`;
+				  html += `<img src="./_messages/${m.uri}" alt="media">`;
 				});
 				html += `</div>`;
 			}
@@ -155,3 +181,5 @@ function afficher(messages) {
 		 container.appendChild(document.createTextNode("\n"));
 		});
 }
+
+
