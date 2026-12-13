@@ -130,6 +130,48 @@ window.addEventListener("load", function () {
 });
 
 
+// Options d'affichage : une case à cocher <-> une classe sur <body>
+const OPTIONS = [
+	{ checkbox: "optHideReactions", classe: "hide-reactions" },
+	{ checkbox: "optHideDates",     classe: "hide-dates" },
+	// les émojis sont retirés du texte à la génération : il faut ré-afficher
+	{ checkbox: "optHideEmojis",    classe: "hide-emojis", reafficher: true }
+];
+
+// Retire les émojis/smileys d'un texte (pictogrammes, sélecteurs de variante,
+// liens ZWJ, teintes de peau, drapeaux)
+function sansEmojis(texte) {
+	return texte
+		.replace(/[\p{Extended_Pictographic}\u{1F1E6}-\u{1F1FF}\u{1F3FB}-\u{1F3FF}‍︎️⃣]/gu, "")
+		.replace(/[ \t]{2,}/g, " ")
+		.trim();
+}
+const OPTIONS_KEY = "options_affichage";
+
+function lireOptions() {
+	try { return JSON.parse(localStorage.getItem(OPTIONS_KEY) || "{}"); }
+	catch (e) { return {}; }
+}
+
+window.addEventListener("load", function () {
+	const saved = lireOptions();
+	OPTIONS.forEach(opt => {
+		const cb = document.getElementById(opt.checkbox);
+		if (!cb) return;
+		// état initial : classe déjà présente (page enregistrée) ou préférence mémorisée
+		cb.checked = document.body.classList.contains(opt.classe) || !!saved[opt.classe];
+		document.body.classList.toggle(opt.classe, cb.checked);
+		cb.addEventListener("change", () => {
+			document.body.classList.toggle(opt.classe, cb.checked);
+			const o = lireOptions();
+			o[opt.classe] = cb.checked;
+			try { localStorage.setItem(OPTIONS_KEY, JSON.stringify(o)); } catch (e) {}
+			if (opt.reafficher && allMessages.length) afficher(allMessages);
+		});
+	});
+});
+
+
 function afficher(messages) {
 	const container = document.getElementById("messages");
 	container.innerHTML = "\n";
@@ -146,18 +188,21 @@ function afficher(messages) {
 			div.id = id;
 			if (lus[id]) div.classList.add("lu");
 
+			const texte = document.body.classList.contains("hide-emojis")
+				? sansEmojis(msg.text || "")
+				: (msg.text || "");
 			const date = new Date(msg.timestamp).toLocaleString("fr-FR", { dateStyle: "short", timeStyle: "short" });
 
 			let html = `
 				<div class="sender">${msg.senderName}</div><div class="date">${date}</div>
-				<div>${msg.text || ""}</div>
+				<div>${texte}</div>
 				`;
 
 			// médias
 			if (msg.media && msg.media.length > 0) {
 				html += `<div class="media">`;
 				msg.media.forEach(m => {
-				  html += `<img src="./_messages/${m.uri}" alt="media">`;
+				  html += `<img src="./messages/${m.uri}" alt="media">`;
 				});
 				html += `</div>`;
 			}

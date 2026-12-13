@@ -58,6 +58,12 @@
   color: red;
 }
 
+/* options d'affichage (cases à cocher) */
+#options { margin: 10px 0; font-size: 0.7em; }
+#options label { margin-right: 20px; cursor: pointer; }
+body.hide-reactions .reactions { display: none; }
+body.hide-dates .date { display: none; }
+
 .message.lu {    background: #e0e0e0;    color: #777; margin: 5px;padding:0px;
   width:15px; height:15px;display:inline-block; }
   .message.lu DIV {display:none;}

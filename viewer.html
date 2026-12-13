@@ -15,6 +15,12 @@
   <button id="saveHtmlBtn">Enregistrer la page générée (HTML)</button>
 <button id="importBtn">Importer les messages lus (JSON)</button>
 <input type="file" id="importLusInput" accept=".json" style="display:none">
+<div id="options">
+    <label><input type="checkbox" id="optHideReactions"> Ne pas afficher les réactions</label>
+    <label><input type="checkbox" id="optHideDates"> Ne pas afficher les dates</label>
+    <label><input type="checkbox" id="optHideEmojis"> Retirer les émojis des messages</label>
+ </div>
+  
   <div id="messages"></div>
 
   <script>
