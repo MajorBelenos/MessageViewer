@@ -7,10 +7,10 @@ function getLus() {
 	return JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
 }
 
-function appliquerLus() {
+function appliquerLus(remplacer) {
 	const lus = getLus();
 	Array.from(document.getElementById("messages").children).forEach(div => {
-		if (div.id in lus) div.classList.toggle("lu", lus[div.id]);
+		if (remplacer || div.id in lus) div.classList.toggle("lu", !!lus[div.id]);
 	});
 }
 
@@ -79,7 +79,7 @@ window.addEventListener("load", function () {
 
 
 					localStorage.setItem(STORAGE_KEY, JSON.stringify(lus));
-					appliquerLus();
+					appliquerLus(true);
 
 					alert("Import réussi !");
 				} catch (error) {
