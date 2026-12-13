@@ -3,106 +3,110 @@
 const STORAGE_KEY = "messages_lus";
 let allMessages = [];
 
-function getLus() { 
-var tmp =  localStorage.getItem(STORAGE_KEY);
-console.log(tmp);
-return JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");}
+function getLus() {
+	return JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
+}
+
+function appliquerLus() {
+	const lus = getLus();
+	Array.from(document.getElementById("messages").children).forEach(div => {
+		if (div.id in lus) div.classList.toggle("lu", lus[div.id]);
+	});
+}
+
+function echapper(texte) {
+	const codes = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" };
+	return String(texte).replace(/[&<>"']/g, c => codes[c]);
+}
+
 function setLu(id, value) {
-  const lus = getLus();
-  //console.log(id + " - " + value);
-  lus[id] = value;
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(lus));
+	const lus = getLus();
+	//console.log(id + " - " + value);
+	lus[id] = value;
+	localStorage.setItem(STORAGE_KEY, JSON.stringify(lus));
 }
 
 
 
 window.addEventListener("load", function () {
 
-  if (document.getElementById("fileInput"))
-  {
-	document.getElementById("fileInput").addEventListener("change", e => {
-		const file = e.target.files[0];
-		if (!file) return;
+	if (document.getElementById("fileInput")) {
+		document.getElementById("fileInput").addEventListener("change", e => {
+			const file = e.target.files[0];
+			if (!file) return;
 
-		const reader = new FileReader();
-		reader.onload = ev => {
-			const data = JSON.parse(ev.target.result);
-			// si le fichier contient directement un tableau de messages
-			const messages = Array.isArray(data) ? data : data.messages;
-			allMessages = Array.isArray(data) ? data : data.messages;
-			afficher(messages);
-		};
-		reader.readAsText(file, "utf-8");
-	});
-  }
-   if (document.getElementById("exportBtn"))
-  {
-	document.getElementById("exportBtn").addEventListener("click", () => {
-		
-		const data = JSON.stringify(localStorage.getItem(STORAGE_KEY));
-		const blob = new Blob([data], {
-			type: "application/json"
+			const reader = new FileReader();
+			reader.onload = ev => {
+				const data = JSON.parse(ev.target.result);
+				// si le fichier contient directement un tableau de messages
+				const messages = Array.isArray(data) ? data : data.messages;
+				allMessages = Array.isArray(data) ? data : data.messages;
+				afficher(messages);
+			};
+			reader.readAsText(file, "utf-8");
+		});
+	}
+	if (document.getElementById("exportBtn")) {
+		document.getElementById("exportBtn").addEventListener("click", () => {
+
+			const data = JSON.stringify(localStorage.getItem(STORAGE_KEY));
+			const blob = new Blob([data], {
+				type: "application/json"
+			});
+
+			const url = URL.createObjectURL(blob);
+			const a = document.createElement("a");
+			a.href = url;
+			a.download = "messages_lus.json";
+			a.click();
+			URL.revokeObjectURL(url);
 		});
 
-		const url = URL.createObjectURL(blob);
-		const a = document.createElement("a");
-		a.href = url;
-		a.download = "messages_lus.json";
-		a.click();
-		URL.revokeObjectURL(url);
-	});
-	
-// bouton Import
-document.getElementById("importBtn").addEventListener("click", () => {
-	document.getElementById("importLusInput").click();
+		// bouton Import
+		document.getElementById("importBtn").addEventListener("click", () => {
+			document.getElementById("importLusInput").click();
+		});
+
+		document.getElementById("importLusInput").addEventListener("change", e => {
+			const file = e.target.files[0];
+			if (!file) return;
+
+			const reader = new FileReader();
+			reader.onload = function (e) {
+				try {
+					const data = JSON.parse(e.target.result);
+					const lus = JSON.parse(data || "{}");
+
+
+					localStorage.setItem(STORAGE_KEY, JSON.stringify(lus));
+					appliquerLus();
+
+					alert("Import réussi !");
+				} catch (error) {
+					alert("Fichier invalide.");
+				}
+			};
+
+			reader.readAsText(file, "utf-8");
+			e.target.value = "";
+		});
+
+	}
 });
-
-document.getElementById("importLusInput").addEventListener("change", e => {
-	const file = e.target.files[0];
-	if (!file) return;
-
-	const reader = new FileReader();
-	reader.onload = function(e) {
-        try {
-            const data = JSON.parse(e.target.result);
-			const lus = JSON.parse(data || "{}");
-            
-			
-			localStorage.setItem(STORAGE_KEY, JSON.stringify(lus));
- 
-
-            alert("Import réussi !");
-        } catch (error) {
-            alert("Fichier invalide.");
-        }
-	};
-
-	reader.readAsText(file, "utf-8");
-});
-	
- }
-});
-
 
 
 window.addEventListener("load", function () {
-	const messagesContainer = document.getElementById("messages");
-	if (!messagesContainer) return;
-	const lus = getLus();
-  
-	// enfants directs uniquement
-	const firstLevelDivs = messagesContainer.children;
-	alert(firstLevelDivs.length + " message chargés");
+	const container = document.getElementById("messages");
+	if (!container) return;
 
-	Array.from(firstLevelDivs).forEach(div => {
-		div.addEventListener("click", function () {
-			div.classList.toggle("lu");
-			setLu(div.id, div.classList.contains("lu"));
-		});
-	//console.log(div.id + " - " + lus[div.id]);
-		if (lus[div.id]) div.classList.add("lu");
-
+	container.addEventListener("click", e => {
+		if (e.target.closest("video, audio")) return; // ne pas masquer en lançant la lecture
+		const div = e.target.closest(".message");
+		if (!div) return;
+		setLu(div.id, div.classList.toggle("lu"));
 	});
+
+	appliquerLus();
 });
 
 
@@ -133,9 +137,9 @@ window.addEventListener("load", function () {
 // Options d'affichage : une case à cocher <-> une classe sur <body>
 const OPTIONS = [
 	{ checkbox: "optHideReactions", classe: "hide-reactions" },
-	{ checkbox: "optHideDates",     classe: "hide-dates" },
+	{ checkbox: "optHideDates", classe: "hide-dates" },
 	// les émojis sont retirés du texte à la génération : il faut ré-afficher
-	{ checkbox: "optHideEmojis",    classe: "hide-emojis", reafficher: true }
+	{ checkbox: "optHideEmojis", classe: "hide-emojis", reafficher: true }
 ];
 
 // Retire les émojis/smileys d'un texte (pictogrammes, sélecteurs de variante,
@@ -165,7 +169,7 @@ window.addEventListener("load", function () {
 			document.body.classList.toggle(opt.classe, cb.checked);
 			const o = lireOptions();
 			o[opt.classe] = cb.checked;
-			try { localStorage.setItem(OPTIONS_KEY, JSON.stringify(o)); } catch (e) {}
+			try { localStorage.setItem(OPTIONS_KEY, JSON.stringify(o)); } catch (e) { }
 			if (opt.reafficher && allMessages.length) afficher(allMessages);
 		});
 	});
@@ -178,7 +182,7 @@ function afficher(messages) {
 	const lus = getLus();
 
 	messages
-		.sort((a,b) => a.timestamp - b.timestamp)
+		.sort((a, b) => a.timestamp - b.timestamp)
 		.forEach(msg => {
 
 			if (msg.isUnsent) return;
@@ -194,15 +198,23 @@ function afficher(messages) {
 			const date = new Date(msg.timestamp).toLocaleString("fr-FR", { dateStyle: "short", timeStyle: "short" });
 
 			let html = `
-				<div class="sender">${msg.senderName}</div><div class="date">${date}</div>
-				<div>${texte}</div>
+<div class="sender">${echapper(msg.senderName)}</div><div class="date">${date}</div>
+<div>${echapper(texte)}</div>
 				`;
 
 			// médias
 			if (msg.media && msg.media.length > 0) {
 				html += `<div class="media">`;
 				msg.media.forEach(m => {
-				  html += `<img src="./messages/${m.uri}" alt="media">`;
+					const src = echapper(`./messages/${m.uri}`);
+					const ext = m.uri.split(".").pop().toLowerCase();
+					if (["mp4", "webm", "mov"].includes(ext)) {
+						html += `<video src="${src}" controls></video>`;
+					} else if (["mp3", "ogg", "wav", "m4a", "aac"].includes(ext)) {
+						html += `<audio src="${src}" controls></audio>`;
+					} else {
+						html += `<img src="${src}" alt="media">`;
+					}
 				});
 				html += `</div>`;
 			}
@@ -212,7 +224,7 @@ function afficher(messages) {
 				html += `<div class="reactions">`;
 				msg.reactions.forEach(r => {
 					const isHeart = r.reaction === "❤️" || r.reaction === "❤" || r.reaction === "♥️";
-					html += `<span class="reaction ${isHeart ? "heart" : ""}">${r.reaction}</span>`;
+					html += `<span class="reaction ${isHeart ? "heart" : ""}">${echapper(r.reaction)}</span>`;
 				});
 				html += `</div>`;
 			}
@@ -220,10 +232,10 @@ function afficher(messages) {
 			//html += `<div class="date">${date}</div>`;
 
 			div.innerHTML = html;
-			
-	  
-		 container.appendChild(div);
-		 container.appendChild(document.createTextNode("\n"));
+
+
+			container.appendChild(div);
+			container.appendChild(document.createTextNode("\n"));
 		});
 }
 

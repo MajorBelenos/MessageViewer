@@ -2,6 +2,7 @@
 
 
   .media img { max-width: 200px; display: block; margin-top: 5px; }
+ .media video { max-width: 200px; display: block; margin-top: 5px; }
  
  .sender {
   position: absolute;
