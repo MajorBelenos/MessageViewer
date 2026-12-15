@@ -123,7 +123,7 @@ function sauvegarderPage() {
 	const url = URL.createObjectURL(blob);
 	const a = document.createElement("a");
 	a.href = url;
-	a.download = "messages_genere.html";
+	a.download = "messages.html";
 	a.click();
 	URL.revokeObjectURL(url);
 }
