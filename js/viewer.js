@@ -150,6 +150,14 @@ function sansEmojis(texte) {
 		.replace(/[ \t]{2,}/g, " ")
 		.trim();
 }
+// Applique l'option "sans émojis" directement sur les textes déjà affichés
+function appliquerEmojis() {
+	const masquer = document.body.classList.contains("hide-emojis");
+	document.querySelectorAll("#messages .texte[data-brut]").forEach(el => {
+		const brut = el.getAttribute("data-brut");
+		el.textContent = masquer ? sansEmojis(brut) : brut;
+	});
+}
 const OPTIONS_KEY = "options_affichage";
 
 function lireOptions() {
@@ -170,7 +178,7 @@ window.addEventListener("load", function () {
 			const o = lireOptions();
 			o[opt.classe] = cb.checked;
 			try { localStorage.setItem(OPTIONS_KEY, JSON.stringify(o)); } catch (e) { }
-			if (opt.reafficher && allMessages.length) afficher(allMessages);
+			if (opt.reafficher) appliquerEmojis();
 		});
 	});
 });
@@ -199,7 +207,7 @@ function afficher(messages) {
 
 			let html = `
 <div class="sender">${echapper(msg.senderName)}</div><div class="date">${date}</div>
-<div>${echapper(texte)}</div>
+<div class="texte" data-brut="${echapper(msg.text || "")}">${echapper(texte)}</div>
 				`;
 
 			// médias
